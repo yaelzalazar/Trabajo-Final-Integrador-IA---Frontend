@@ -63,6 +63,8 @@ function BrandMark() {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [chatEnabled, setChatEnabled] = useState(false)
+  const [activeNav, setActiveNav] = useState('')
 
   useEffect(() => {
     const items = document.querySelectorAll('[data-reveal]')
@@ -85,6 +87,20 @@ function App() {
   }, [])
 
   const closeMenu = () => setMenuOpen(false)
+
+  const selectNav = (sectionId) => {
+    setActiveNav(sectionId)
+    closeMenu()
+
+    window.requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }
+
+  const openChat = () => {
+    setChatEnabled(true)
+    selectNav('chat-ia')
+  }
 
   return (
     <div className="page-shell">
@@ -110,21 +126,49 @@ function App() {
         </button>
 
         <nav className={`site-nav ${menuOpen ? 'is-open' : ''}`} id="main-nav">
-          <a href="#propuesta" onClick={closeMenu}>
+          <a
+            href="#propuesta"
+            className={activeNav === 'propuesta' ? 'is-active' : ''}
+            onClick={(event) => {
+              event.preventDefault()
+              selectNav('propuesta')
+            }}
+          >
             Propuesta
           </a>
-          <a href="#campus" onClick={closeMenu}>
+          <a
+            href="#campus"
+            className={activeNav === 'campus' ? 'is-active' : ''}
+            onClick={(event) => {
+              event.preventDefault()
+              selectNav('campus')
+            }}
+          >
             Campus
           </a>
-          <a href="#experiencia" onClick={closeMenu}>
+          <a
+            href="#experiencia"
+            className={activeNav === 'experiencia' ? 'is-active' : ''}
+            onClick={(event) => {
+              event.preventDefault()
+              selectNav('experiencia')
+            }}
+          >
             Experiencia
           </a>
-          <a href="#portal" onClick={closeMenu}>
+          <a
+            href="#portal"
+            className={activeNav === 'portal' ? 'is-active' : ''}
+            onClick={(event) => {
+              event.preventDefault()
+              selectNav('portal')
+            }}
+          >
             Portal
           </a>
-          <a className="nav-cta" href="#admisiones" onClick={closeMenu}>
+          <button className={`nav-cta ${activeNav === 'chat-ia' ? 'is-active' : ''}`} type="button" onClick={openChat}>
             Quiero estudiar
-          </a>
+          </button>
         </nav>
       </header>
 
@@ -192,6 +236,57 @@ function App() {
           </div>
         </section>
 
+        <section className={`chat-section ${chatEnabled ? 'is-active' : ''}`} id="chat-ia">
+          <div className="section-heading reveal" data-reveal>
+            <p className="eyebrow">Chat IA Bullwaare</p>
+            <h2>Un primer espacio para que futuros alumnos consulten y se orienten.</h2>
+          </div>
+
+          <div className="chat-shell reveal" data-reveal>
+            <div className="chat-shell-header">
+              <div>
+                <strong>Asistente de admisiones</strong>
+                <span>{chatEnabled ? 'Chat habilitado' : 'Activalo desde "Quiero estudiar"'}</span>
+              </div>
+              <span className={`chat-status ${chatEnabled ? 'is-on' : ''}`}>{chatEnabled ? 'En linea' : 'En espera'}</span>
+            </div>
+
+            <div className="chat-shell-body">
+              <div className="chat-message ai">
+                Hola, soy el asistente de Bullwaare. Puedo ayudarte a conocer carreras, modalidad, becas y proceso de admision.
+              </div>
+              {chatEnabled ? (
+                <div className="chat-message user">Quiero estudiar en Bullwaare. Que opciones tengo?</div>
+              ) : (
+                <div className="chat-placeholder">Presiona "Quiero estudiar" para habilitar esta experiencia.</div>
+              )}
+            </div>
+
+            <div className="chat-shell-actions">
+              <button className="suggestion-chip" type="button">
+                Ver carreras
+              </button>
+              <button className="suggestion-chip" type="button">
+                Consultar becas
+              </button>
+              <button className="suggestion-chip" type="button">
+                Como inscribirme
+              </button>
+            </div>
+
+            <div className="chat-input-row">
+              <input
+                type="text"
+                placeholder={chatEnabled ? 'Escribi tu consulta...' : 'Primero activa el chat desde "Quiero estudiar"'}
+                disabled={!chatEnabled}
+              />
+              <button className="button button-primary" type="button" disabled={!chatEnabled}>
+                Enviar
+              </button>
+            </div>
+          </div>
+        </section>
+
         <section className="campus-showcase" id="campus">
           <div className="showcase-copy reveal" data-reveal>
             <p className="eyebrow">Vida universitaria</p>
@@ -218,12 +313,12 @@ function App() {
 
         <section className="experience-strip" id="experiencia">
           <div className="strip-card reveal" data-reveal>
-            <h2>Que deberia tener una home universitaria moderna?</h2>
+            <h2>Una experiencia universitaria pensada para acompanarte en cada etapa.</h2>
             <ul>
-              <li>Identidad institucional fuerte con logo, colores y mensaje claro.</li>
-              <li>Informacion util para futuros alumnos sin obligarlos a iniciar sesion.</li>
-              <li>Acceso visible al portal para estudiantes ya registrados.</li>
-              <li>Secciones visuales que inspiren confianza y orden.</li>
+              <li>Orientacion clara para futuros alumnos desde el primer contacto con la universidad.</li>
+              <li>Acceso simple al portal academico para gestionar materias, pagos y documentos.</li>
+              <li>Acompanamiento digital con herramientas pensadas para una experiencia mas cercana y agil.</li>
+              <li>Propuesta educativa conectada con innovacion, comunidad y crecimiento profesional.</li>
             </ul>
           </div>
         </section>
@@ -256,9 +351,9 @@ function App() {
             <p className="eyebrow">Admisiones Bullwaare</p>
             <h2>Elegi una universidad que se sienta actual desde su primera pantalla.</h2>
           </div>
-          <a className="button button-primary" href="#inicio">
+          <button className="button button-primary" type="button" onClick={openChat}>
             Quiero conocer mas
-          </a>
+          </button>
         </section>
       </main>
     </div>
