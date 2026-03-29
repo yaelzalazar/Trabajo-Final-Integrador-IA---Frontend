@@ -65,6 +65,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [chatEnabled, setChatEnabled] = useState(false)
   const [activeNav, setActiveNav] = useState('')
+  const [loginOpen, setLoginOpen] = useState(false)
 
   useEffect(() => {
     const items = document.querySelectorAll('[data-reveal]')
@@ -88,12 +89,67 @@ function App() {
 
   const closeMenu = () => setMenuOpen(false)
 
+  const animateScrollTo = (targetY) => {
+    const startY = window.scrollY
+    const distance = targetY - startY
+    const duration = 650
+    let startTime = null
+
+    const easeInOutCubic = (progress) => {
+      if (progress < 0.5) {
+        return 4 * progress * progress * progress
+      }
+
+      return 1 - Math.pow(-2 * progress + 2, 3) / 2
+    }
+
+    const step = (timestamp) => {
+      if (startTime === null) {
+        startTime = timestamp
+      }
+
+      const elapsed = timestamp - startTime
+      const progress = Math.min(elapsed / duration, 1)
+      const easedProgress = easeInOutCubic(progress)
+
+      window.scrollTo({
+        top: startY + distance * easedProgress,
+        behavior: 'auto',
+      })
+
+      if (progress < 1) {
+        window.requestAnimationFrame(step)
+      }
+    }
+
+    window.requestAnimationFrame(step)
+  }
+
   const selectNav = (sectionId) => {
     setActiveNav(sectionId)
     closeMenu()
 
     window.requestAnimationFrame(() => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const section = document.getElementById(sectionId)
+      const header = document.querySelector('.site-header')
+
+      if (!section) {
+        return
+      }
+
+      const headerOffset = header instanceof HTMLElement ? header.offsetHeight + 18 : 96
+      const targetPosition = section.getBoundingClientRect().top + window.scrollY - headerOffset
+
+      animateScrollTo(Math.max(targetPosition, 0))
+
+      section.classList.remove('section-focus')
+
+      window.setTimeout(() => {
+        section.classList.add('section-focus')
+        window.setTimeout(() => {
+          section.classList.remove('section-focus')
+        }, 1200)
+      }, 240)
     })
   }
 
@@ -102,9 +158,17 @@ function App() {
     selectNav('chat-ia')
   }
 
+  const openLogin = () => {
+    setLoginOpen(true)
+    closeMenu()
+  }
+
+  const closeLogin = () => setLoginOpen(false)
+
   return (
-    <div className="page-shell">
-      <header className="site-header">
+    <>
+      <div className="page-shell">
+        <header className="site-header">
         <a className="brand" href="#inicio" aria-label="Inicio Universidad Bullwaare" onClick={closeMenu}>
           <span className="brand-mark" aria-hidden="true">
             <BrandMark />
@@ -126,6 +190,9 @@ function App() {
         </button>
 
         <nav className={`site-nav ${menuOpen ? 'is-open' : ''}`} id="main-nav">
+          <button className={`nav-cta ${activeNav === 'chat-ia' ? 'is-active' : ''}`} type="button" onClick={openChat}>
+            Quiero estudiar
+          </button>
           <a
             href="#propuesta"
             className={activeNav === 'propuesta' ? 'is-active' : ''}
@@ -144,7 +211,7 @@ function App() {
               selectNav('campus')
             }}
           >
-            Campus
+            Portal
           </a>
           <a
             href="#experiencia"
@@ -164,16 +231,13 @@ function App() {
               selectNav('portal')
             }}
           >
-            Portal
+            Campus
           </a>
-          <button className={`nav-cta ${activeNav === 'chat-ia' ? 'is-active' : ''}`} type="button" onClick={openChat}>
-            Quiero estudiar
-          </button>
         </nav>
-      </header>
+        </header>
 
-      <main>
-        <section className="hero" id="inicio">
+        <main>
+          <section className="hero" id="inicio">
           <div className="hero-copy reveal" data-reveal>
             <p className="eyebrow">Innovacion academica con mirada humana</p>
             <h1>La universidad donde tu futuro empieza con una experiencia simple, cercana y potente.</h1>
@@ -186,9 +250,9 @@ function App() {
               <a className="button button-primary" href="#admisiones">
                 Explorar carreras
               </a>
-              <a className="button button-primary" href="#portal">
+              <button className="button button-primary" type="button" onClick={openLogin}>
                 Ingresar al portal
-              </a>
+              </button>
             </div>
 
             <ul className="hero-metrics" aria-label="Datos destacados de la universidad">
@@ -339,12 +403,12 @@ function App() {
               <span>Portal Inteligente Universitario</span>
             </div>
             <div className="portal-actions">
-              <a className="button button-primary" href="#portal">
-                Ingresar al campus
-              </a>
+                <button className="button button-primary" type="button" onClick={openLogin}>
+                  Ingresar al campus
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
         <section className="cta-banner reveal" data-reveal id="admisiones">
           <div>
@@ -355,8 +419,41 @@ function App() {
             Quiero conocer mas
           </button>
         </section>
-      </main>
-    </div>
+        </main>
+      </div>
+
+      {loginOpen ? (
+        <div className="login-overlay" role="dialog" aria-modal="true" aria-labelledby="login-title" onClick={closeLogin}>
+          <div className="login-modal" onClick={(event) => event.stopPropagation()}>
+            <button className="login-close" type="button" aria-label="Cerrar login" onClick={closeLogin}>
+              ×
+            </button>
+
+            <div className="login-copy">
+              <p className="eyebrow">Portal Bullwaare</p>
+              <h2 id="login-title">Ingresar al campus</h2>
+              <p>Accede a tu espacio academico con una experiencia simple, segura y alineada con la identidad de la universidad.</p>
+            </div>
+
+            <form className="login-form">
+              <label>
+                <span>Usuario</span>
+                <input type="text" placeholder="Ingresa tu usuario o legajo" />
+              </label>
+
+              <label>
+                <span>Contrasena</span>
+                <input type="password" placeholder="Ingresa tu contrasena" />
+              </label>
+
+              <button className="button button-primary login-submit" type="button">
+                Ingresar
+              </button>
+            </form>
+          </div>
+        </div>
+      ) : null}
+    </>
   )
 }
 
