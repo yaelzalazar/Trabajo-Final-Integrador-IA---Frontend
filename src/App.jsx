@@ -75,7 +75,7 @@ function decodeJwtPayload(token) {
 
   return JSON.parse(new TextDecoder().decode(bytes))
 }
-
+//Funcion para CampusView
 function CampusView({ authenticatedUser, onLogout }) {
   const isProfessorView = authenticatedUser?.proveedor === 'ADMIN' || authenticatedUser?.legajo === 'ADMIN'
   const fullName =
